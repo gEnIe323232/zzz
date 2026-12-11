@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixelpicture</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            min-height: 100vh;
+            font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+            background-image: url(https://media.istockphoto.com/id/1333010525/ru/%D0%B2%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D0%BD%D0%B0%D1%8F/%D0%BF%D1%80%D0%BE%D1%81%D1%82%D0%B0%D1%8F-%D0%BF%D0%BB%D0%BE%D1%81%D0%BA%D0%B0%D1%8F-%D0%BF%D0%B8%D0%BA%D1%81%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F-%D0%B0%D1%80%D1%82-%D0%B8%D0%BB%D0%BB%D1%8E%D1%81%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BC%D1%83%D0%BB%D1%8C%D1%82%D1%8F%D1%88%D0%BD%D0%BE%D0%B3%D0%BE-%D0%BD%D0%B0%D1%80%D1%83%D0%B6%D0%BD%D0%BE%D0%B3%D0%BE-%D0%BF%D0%B5%D0%B9%D0%B7%D0%B0%D0%B6%D0%BD%D0%BE%D0%B3%D0%BE-%D1%84%D0%BE%D0%BD%D0%B0.jpg?s=612x612&w=0&k=20&c=wmZWshjHBQBWsbYk3bSfCz4zsOsZt1CXeB5gP2a-F4s=);
+            background-size: cover;
+            background-attachment: fixed;
+        }
+
+        .hidden { display: none !important; }
+
+        /* --- ЛЕНДИНГ --- */
+        .container { display: flex; }
+        .img { width: 10vw; height: 15vh; margin-left: 5vw; }
+        .h1 { text-align: center; margin-left: 25vw; }
+        .text { text-align: center; display: flex; flex-direction: column; }
+        p { font-size: 20px; margin: 0; }
+        .con_button { display: flex; justify-content: center; margin-top: 32px; }
+        .button {
+            width: 200px; height: 50px; font-size: 16px;
+            background-color: rgb(227, 102, 52); color: #fff;
+            border: none; border-radius: 8px; cursor: pointer;
+            transition: transform .15s, background .15s;
+        }
+        .button:hover { transform: scale(1.05); background-color: rgb(200, 80, 35); }
+
+        /* --- РЕДАКТОР --- */
+        .field-container {
+            width: 100%; height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            gap: 16px; background-color: rgb(20, 20, 20);
+            position: relative;
+        }
+        .field {
+            width: 60vw; height: 30vh;
+            display: grid;
+            grid-template-columns: repeat(30, 1fr);
+            grid-template-rows: repeat(15, 1fr);
+            gap: 1px;
+        }
+        .color-palette { display: flex; flex-direction: column; }
+        .color-cell, .color-cell-eraser, .tool-cell {
+            width: 20px; height: 20px; margin-bottom: 5px;
+            cursor: pointer; border: 2px solid transparent; border-radius: 4px;
+        }
+        .color-cell.selected,
+        .color-cell-eraser.selected,
+        .tool-cell.selected { border-color: #fff; }
+
+        .red     { background-color: rgb(255, 102, 46); }
+        .green   { background-color: rgb(26, 218, 84); }
+        .blue    { background-color: rgb(83, 15, 255); }
+        .yellow  { background-color: rgb(255, 236, 26); }
+        .skyblue { background-color: rgb(142, 229, 255); }
+
+        .eraser img, .fill-tool img {
+            width: 100%; height: 100%; object-fit: contain;
+            background-color: white; border-radius: 4px;
+        }
+        .cell {
+            background-color: rgb(62, 62, 62);
+            width: 10px; height: 10px; cursor: pointer;
+        }
+        .back-btn {
+            position: absolute; top: 20px; left: 20px;
+            padding: 10px 18px; background: rgb(227, 102, 52); color: #fff;
+            border: none; border-radius: 8px; cursor: pointer; font-size: 14px;
+        }
+        .back-btn:hover { background: rgb(200, 80, 35); }
+    </style>
+</head>
+<body>
+
+    <!-- ЭКРАН 1: ЛЕНДИНГ -->
+    <div id="screen-landing">
+        <div class="container">
+            <div>
+                <img class="img"
+                     src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQcgSsEHxGgtcOOgWsNY8Kumwxqnyy8YDqBPtpZ2Mflew&s=10"
+                     alt="logo">
+            </div>
+            <div><h1 class="h1">Pixelpicture</h1></div>
+        </div>
+
+        <div class="text">
+            <p>Приветствуем вас в мире пиксель!</p>
+            <p>Здесь мы создаем рисунки по пикселям</p>
+            <p>Так же у нашего редактора есть много функций:</p>
+            <p>вы можете менять цвет, закрашивать по пикселям и менять размер сетки</p>
+            <p>Ну разве не чудо?</p>
+        </div>
+
+        <div class="con_button">
+            <button class="button" id="open-editor-btn">Перейти в редактор</button>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 2: РЕДАКТОР -->
+    <div id="screen-editor" class="hidden">
+        <div class="field-container">
+            <button class="back-btn" id="back-to-landing-btn">← Назад</button>
+
+            <div class="color-palette">
+                <div class="color-cell red selected" data-color-index="1"></div>
+                <div class="color-cell green"          data-color-index="2"></div>
+                <div class="color-cell blue"           data-color-index="3"></div>
+                <div class="color-cell yellow"         data-color-index="4"></div>
+                <div class="color-cell skyblue"        data-color-index="5"></div>
+                <div class="color-cell-eraser eraser"  data-color-index="0">
+                    <img src="https://cdn-icons-png.flaticon.com/512/1827/1827954.png" alt="ластик">
+                </div>
+                <div class="tool-cell fill-tool">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQIl0IACjtmOJB5O4yR0Zfc1XJOrAFIVmMDwgoBFEC3BOIBg0A4epVF5M7O&s=10"
+                         alt="заливка">
+                </div>
+            </div>
+
+            <div class="field"></div>
+        </div>
+    </div>
+
+    <script>
+    /* ===== ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ ===== */
+    const landing = document.getElementById('screen-landing');
+    const editor  = document.getElementById('screen-editor');
+
+    document.getElementById('open-editor-btn').addEventListener('click', () => {
+        landing.classList.add('hidden');
+        editor.classList.remove('hidden');
+        initEditorOnce();
+    });
+
+    document.getElementById('back-to-landing-btn').addEventListener('click', () => {
+        editor.classList.add('hidden');
+        landing.classList.remove('hidden');
+    });
+
+    /* ===== КУКИ ===== */
+    const COOKIE_NAME = 'pixel-result';
+    const FIELD_SIZE  = 450;
+
+    function getCookie(name) {
+        const parts = document.cookie.split('; ');
+        for (const part of parts) {
+            const eq = part.indexOf('=');
+            if (eq === -1) continue;
+            if (part.slice(0, eq) === name) return part.slice(eq + 1);
+        }
+        return null;
+    }
+
+    function setCookie(name, value, maxAgeSec = 1000000) {
+        document.cookie = `${name}=${value};max-age=${maxAgeSec};path=/`;
+    }
+
+    function getResultFromCookie() {
+        const raw = getCookie(COOKIE_NAME);
+        if (!raw || raw.length !== FIELD_SIZE || !/^[0-5]+$/.test(raw)) {
+            return '0'.repeat(FIELD_SIZE);
+        }
+        return raw;
+    }
+
+    /* ===== ЦВЕТА ===== */
+    const COLORS = [
+        "rgb(62, 62, 62)",
+        "rgb(255, 102, 46)",
+        "rgb(26, 218, 84)",
+        "rgb(83, 15, 255)",
+        "rgb(255, 236, 26)",
+        "rgb(142, 229, 255)"
+    ];
+    const DEFAULT_COLOR = COLORS[0];
+    let CURRENT_COLOR = COLORS[1];
+
+    /* ===== ИНИЦИАЛИЗАЦИЯ ПОЛЯ ===== */
+    let cells = [];
+    let editorReady = false;
+
+    function initEditorOnce() {
+        if (editorReady) return;
+        editorReady = true;
+
+        const field = document.querySelector('.field');
+        const saved = getResultFromCookie();
+
+        for (let i = 0; i < FIELD_SIZE; i++) {
+            const cell = document.createElement('div');
+            cell.classList.add('cell');
+            cell.dataset.index = i;
+            const colorIndex = parseInt(saved[i], 10);
+            cell.style.backgroundColor = COLORS[colorIndex] || DEFAULT_COLOR;
+            field.appendChild(cell);
+            cells.push(cell);
+        }
+
+        attachCellEvents();
+        attachPaletteEvents();
+        startAutoSave();
+    }
+
+    /* ===== РИСОВАНИЕ ===== */
+    let IS_CLICKED = false;
+
+    document.addEventListener('mousedown', () => { IS_CLICKED = true; });
+    document.addEventListener('mouseup',   () => {
+        IS_CLICKED = false;
+        saveFieldToCookie();
+    });
+
+    function paintCell(cell) {
+        cell.style.backgroundColor = CURRENT_COLOR;
+    }
+
+    function attachCellEvents() {
+        for (const cell of cells) {
+            cell.addEventListener('click', () => {
+                paintCell(cell);
+                saveFieldToCookie();
+            });
+            cell.addEventListener('mousedown', () => paintCell(cell));
+            cell.addEventListener('mouseover', () => {
+                if (IS_CLICKED) paintCell(cell);
+            });
+        }
+    }
+
+    /* ===== ПАЛИТРА ===== */
+    function selectCell(element) {
+        const prev = document.querySelector('.selected');
+        if (prev) prev.classList.remove('selected');
+        element.classList.add('selected');
+    }
+
+    function attachPaletteEvents() {
+        const paletteItems = document.querySelectorAll('.color-cell, .color-cell-eraser');
+        for (const item of paletteItems) {
+            item.addEventListener('click', () => {
+                const idx = parseInt(item.dataset.colorIndex, 10);
+                CURRENT_COLOR = COLORS[idx];
+                selectCell(item);
+            });
+        }
+    }
+
+    /* ===== СОХРАНЕНИЕ ===== */
+    function saveFieldToCookie() {
+        let result = '';
+        for (const cell of cells) {
+            const bg = cell.style.backgroundColor;
+            let colorIndex = 0;
+            for (let j = 0; j < COLORS.length; j++) {
+                if (colorsEqual(bg, COLORS[j])) { colorIndex = j; break; }
+            }
+            result += colorIndex;
+        }
+        setCookie(COOKIE_NAME, result);
+    }
+
+    const _tmp = document.createElement('div');
+    function colorsEqual(a, b) {
+        _tmp.style.backgroundColor = a;
+        const normA = _tmp.style.backgroundColor;
+        _tmp.style.backgroundColor = b;
+        const normB = _tmp.style.backgroundColor;
+        return normA === normB;
+    }
+
+    function startAutoSave() {
+        setInterval(saveFieldToCookie, 1000);
+    }
+    </script>
+</body>
+</html>
